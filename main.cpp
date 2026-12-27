@@ -1,5 +1,6 @@
 #include <arpa/inet.h>
 #include <cerrno>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <iostream>
@@ -11,6 +12,28 @@
 #include <sys/types.h>
 #include <system_error>
 #include <unistd.h>
+
+class TcpConnection {
+private:
+  int client_fd;
+  sockaddr_in client_address;
+
+public:
+  TcpConnection(int client_fd, sockaddr_in address)
+      : client_fd(client_fd), client_address(address) {}
+  uint16_t remotePort() const { return ntohs(client_address.sin_port); }
+
+  std::string remoteIP() const {
+    char ip[INET_ADDRSTRLEN];
+
+    if (inet_ntop(AF_INET, &client_address.sin_addr, ip, sizeof(ip)) ==
+        nullptr) {
+      throw std::system_error(errno, std::generic_category(), "inet_ntop");
+    }
+
+    return std::string(ip);
+  }
+};
 
 class TcpServer {
 private:
@@ -31,8 +54,35 @@ public:
       throw std::invalid_argument("invalid IPv4 address");
     }
   }
-  void listen() { int result = ::listen(server_fd, SOMAXCONN) }
+  void listen() {
+    int result = ::bind(server_fd, reinterpret_cast<sockaddr *>(&address),
+                        sizeof(address));
+    if (result == -1) {
+      throw std::system_error(errno, std::generic_category(), "bind");
+    }
 
+    int res = ::listen(server_fd, SOMAXCONN);
+    if (res == -1) {
+      throw std::system_error(errno, std::generic_category(), "bind");
+    }
+  }
+  void run() {
+    while (true) {
+      sockaddr_in client_address{};
+      socklen_t client_length = sizeof(client_address);
+
+      int client_fd =
+          ::accept(server_fd, reinterpret_cast<sockaddr *>(&client_address),
+                   &client_length);
+      TcpConnection connection{};
+      connection.if (client_fd == -1) {
+        perror("accept");
+        close(server_fd);
+        throw std::system_error(errno, std::generic_category(), "accept");
+      }
+      std::cout << "Client FD: " << client_fd << '\n';
+    }
+  }
   ~TcpServer() { ::close(server_fd); }
   TcpServer(const TcpServer &) = delete;
   TcpServer &operator=(const TcpServer &) = delete;
