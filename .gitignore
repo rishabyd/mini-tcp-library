@@ -1,0 +1,51 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+bin/
+
+# Compiled object files
+*.o
+*.obj
+
+# Executables
+server
+*.out
+*.exe
+
+# Static and shared libraries
+*.a
+*.so
+*.so.*
+*.dll
+*.dylib
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+CMakeUserPresets.json
+
+# Debug and profiling files
+*.d
+*.gcda
+*.gcno
+*.gcov
+core
+core.*
+vgcore.*
+perf.data*
+
+# IDE and editor files
+.vscode/
+.idea/
+.cache/
+*.swp
+*.swo
+
+# Logs and temporary files
+*.log
+*.tmp
+*~
